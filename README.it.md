@@ -8,7 +8,7 @@ Aprire il portone di casa con un comando, senza passare dall'app ufficiale del v
 
 PyCOMECA è un client Python, senza dipendenze esterne, per i videocitofoni Comelit della famiglia ViP. Parla direttamente con il citofono sulla rete di casa (protocollo ICONA, porta 64100) oppure da fuori casa attraverso lo stesso percorso cloud P2P usato dall'app.
 
-Il nome: **Py** come Python, **COME** da Comelit, **CA** da casa. Inizio e fine insieme fanno PYCA, che si legge come Pica, il cognome di chi lo ha scritto.
+Il nome: **Py** come Python, **COME** da Comelit, **CA** da casa.
 
 ## Perché esiste
 
@@ -24,10 +24,17 @@ Il progetto raccoglie sia il codice sia gli appunti di studio: formato dei messa
 | Apertura portone in rete locale, con evento di conferma dal citofono | provata sull'impianto reale |
 | Percorso remoto (OAuth, `p2p/start`, ICE, PseudoTCP): lettura configurazione | provata sull'impianto reale, anche forzando il relay pubblico |
 | Percorso remoto da una rete diversa da quella di casa | non ancora provato |
-| Apertura portone dal percorso remoto | non ancora provata |
+| Apertura via relay con LAN bloccata | evento elettronico ricevuto su 6741W con ViP Lab 0.2.0 e associazione esistente. Scatto meccanico da verificare |
+| Collegamento Android senza file | login e elenco utenti verificati. Attivazione ViP 0.3.0 sperimentale, simulata |
 | Ascolto continuo degli eventi (squillo), audio e video | non implementati |
 
-I test automatici (37) girano senza citofono: usano un dispositivo simulato e dati fittizi.
+I test automatici usano dati fittizi. [Prove, limiti e guida Android](docs/ANDROID.md).
+
+## ViP Lab per Android
+
+[APK 0.3.0](downloads/ViP-Lab-0.3.0.apk) · [SHA-256](downloads/SHA256SUMS) · [Sorgenti e compilazione](android-lab/README.md)
+
+Accedi con email e password, seleziona il tuo utente ViP e conferma solo se puoi riassociarlo. Riattivare un utente già in uso potrebbe scollegare un altro telefono. Il login e la lettura non aprono la porta. Su Android la registrazione è distinta dal comando di apertura. Le istruzioni successive si riferiscono alla CLI Python.
 
 ## Dispositivi
 
@@ -103,7 +110,7 @@ python -m unittest discover -s tests
 - Pensato per l'uso sul proprio impianto. Non usarlo su impianti di cui non sei titolare o per cui non hai il permesso.
 - Il user-token è statico e sul filo viaggia in chiaro: non esporre mai la porta 64100 su internet e non pubblicare catture di rete o copie del database dell'app.
 - Il protocollo non è documentato dal produttore. Un aggiornamento del firmware o del cloud può far smettere di funzionare tutto senza preavviso.
-- L'evento di conferma dice che il citofono ha eseguito il comando, non che la serratura si sia mossa: dipende dal cablaggio.
+- Il monitor segnala un evento relativo alla porta nella finestra di ricezione. Restano da verificare il nesso causale, lo scatto e la richiusura.
 
 ## Riconoscimenti
 

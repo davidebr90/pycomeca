@@ -98,7 +98,7 @@ Gestione della chiamata entrante, separata dal motore:
 OAuth (PKCE) verso `api.comelitgroup.com` per l'`access_token`; poi profilo, elenco e configurazione del dispositivo via `jfs`. Dettaglio dei messaggi in [MESSAGGI](MESSAGGI.md), del percorso in [REMOTE_P2P](REMOTE_P2P.md).
 
 ### Apertura porta
-Premendo "Serratura ingresso" l'app esegue una sessione ViP completa e poi l'apertura: `createVipUnit`, impostazione sessione, apertura canali (INFO, PUSH, UCFG), `sendOpenDoorCommand`, apertura di UAUT con il messaggio `access` e il token. A livello di filo è la sequenza CTPP descritta in [PROTOCOLLO](PROTOCOL.md).
+Selezionando la porta l'app esegue una sessione ViP completa e poi l'apertura: `createVipUnit`, impostazione sessione, apertura canali (INFO, PUSH, UCFG), `sendOpenDoorCommand`, apertura di UAUT con il messaggio `access` e il token. A livello di filo è la sequenza CTPP descritta in [PROTOCOLLO](PROTOCOL.md).
 
 ### Videochiamata
 `createVipUnit` e impostazione sessione (timer, bitrate, risoluzioni), apertura dei canali media, negoziazione del codec, `answerCall`, poi passaggio a HD con `setVipUnitRtpPreferredVideoResolution` e `setVipUnitBitrate`, `requestVideo`. Il flusso sul filo è in [CHIAMATA](CHIAMATA.md).

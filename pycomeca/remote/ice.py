@@ -39,13 +39,17 @@ def gather_srflx(stun_server: tuple[str, int], timeout: float = 3.0):
     req = stun.Message(stun.BINDING_REQUEST, stun.new_transaction_id())
     try:
         sock.sendto(req.encode(integrity_key=None, fingerprint=True), stun_server)
-        while True:
-            data, _ = sock.recvfrom(_MAX_PACKET)
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            sock.settimeout(max(0.001, deadline - time.monotonic()))
+            data, peer = sock.recvfrom(_MAX_PACKET)
+            if peer != stun_server:
+                continue
             try:
                 msg = stun.Message.decode(data)
             except stun.StunError:
                 continue
-            if msg.message_type == stun.BINDING_SUCCESS:
+            if msg.message_type == stun.BINDING_SUCCESS and msg.transaction_id == req.transaction_id:
                 value = msg.get(stun.ATTR_XOR_MAPPED_ADDRESS)
                 if value:
                     srflx = stun.xor_mapped_address(value, msg.transaction_id)
@@ -199,7 +203,7 @@ class IceStream:
         if _is_stun(raw):
             self._agent._dispatch(raw, addr)
             return None
-        return raw
+        return raw if addr == self.peer else None
 
     def close(self) -> None:
         try:

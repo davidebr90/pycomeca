@@ -142,7 +142,8 @@ Roughly every 15 seconds the monitor sends text frames on the `ECHO` channel: `e
 | Login, `p2p/start`, ICE, PseudoTCP, UAUT, UCFG | tested on the real monitor |
 | Same test going through the `relay` candidate only | tested (client and monitor came out of the same public IP, though) |
 | From a network other than home | not tested |
-| Opening the gate over this path | not tested |
+| Opening via relay | device event with LAN blocked and an existing profile. [Evidence and limits](ANDROID.md) |
+| Cloud enrollment without a profile | experimental, simulated only |
 
 ## Limits and risks
 

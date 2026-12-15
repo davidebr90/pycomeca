@@ -15,3 +15,16 @@ relay/.bridge-state-*
 # credenziali locali: mai nel repo
 pycomeca.conf
 .pycomeca.conf
+key.txt
+*.viplab*
+*.jks
+*.keystore
+*.p12
+*.local.php
+*.local.properties
+android-lab/local.properties
+android-lab/.gradle/
+android-lab/build/
+android-lab/.signing/
+*.apk
+!downloads/ViP-Lab-*.apk

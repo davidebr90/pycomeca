@@ -28,10 +28,15 @@ class SignalingError(RuntimeError):
     pass
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
 def _post(url: str, data: bytes, headers: dict, timeout: float) -> bytes:
     req = urllib.request.Request(url, data=data, headers=headers, method="POST")
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with urllib.request.build_opener(_NoRedirect).open(req, timeout=timeout) as resp:
             return resp.read()
     except urllib.error.HTTPError as exc:
         raise SignalingError(f"HTTP {exc.code} su {urllib.parse.urlparse(url).path}") from None
@@ -60,13 +65,13 @@ def oauth_login(username: str, password: str, timeout: float = 15.0) -> str:
                 {"Content-Type": "application/json", "Accept": "application/json",
                  "User-Agent": USER_AGENT}, timeout)
     location = json.loads(raw).get("location", "")
-    query = urllib.parse.urlparse(location).query
-    params = urllib.parse.parse_qs(query)
-    if params.get("state", [None])[0] != state:
-        raise SignalingError("login OAuth: state non corrispondente")
-    code = params.get("code", [None])[0]
-    if not code:
-        raise SignalingError("login OAuth: code assente nella risposta")
+    parsed = urllib.parse.urlsplit(location)
+    expected = urllib.parse.urlsplit(REDIRECT_URI)
+    query = urllib.parse.parse_qs(parsed.query)
+    if (parsed[:3] != expected[:3] or query.get("state") != [state]
+            or len(query.get("code", [])) != 1):
+        raise SignalingError("login OAuth: redirect, state o code non valido")
+    code = query["code"][0]
     token_body = urllib.parse.urlencode({
         "grant_type": "authorization_code", "client_id": CLIENT_ID,
         "redirect_uri": REDIRECT_URI, "code": code, "code_verifier": verifier,
@@ -107,12 +112,12 @@ def jfs_list(access_token: str, timeout: float = 15.0) -> list[dict]:
 
 
 def p2p_start(access_token: str, device_uuid: str, viper_token: str,
-              offer_sdp: str, timeout: float = 15.0) -> str:
+              offer_sdp: str, timeout: float = 15.0, *, enrollment: bool = False) -> str:
     """Send the SDP offer, return the device's answer SDP (decoded text)."""
     body = json.dumps({
         "deviceUuid": device_uuid,
         "data": {
-            "authMode": "user_viper_token",
+            "authMode": "user_cloud_token" if enrollment else "user_viper_token",
             "secret": viper_token,
             "timeout": 10,
             "sdp": base64.b64encode(offer_sdp.encode()).decode(),

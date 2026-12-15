@@ -2,6 +2,12 @@
 
 Tutte le modifiche rilevanti del progetto. / Notable changes to the project.
 
+## ViP Lab Android 0.3.0
+
+- IT — Client Android indipendente con accesso OAuth, scelta utente, attivazione ViP sperimentale, archivio Android Keystore e registro esportabile. [Risultati e prove mancanti](docs/ANDROID.md).
+- EN — Independent Android client with OAuth, user selection, experimental ViP enrollment, Android Keystore storage and exportable diagnostics. [Evidence and remaining work](docs/en/ANDROID.md).
+- Python — OAuth redirect validation, STUN response matching, ICE peer checks and relay candidate filtering. The CLI keeps the existing token workflow.
+
 ## 0.1.0 - 2026-10-05
 
 Prima versione pubblica. / First public release.

@@ -98,7 +98,7 @@ Incoming-call handling, separate from the engine:
 OAuth (PKCE) to `api.comelitgroup.com` for the `access_token`; then profile, list and device configuration via `jfs`. Message detail in [MESSAGES](MESSAGES.md), path detail in [REMOTE_P2P](REMOTE_P2P.md).
 
 ### Door opening
-Pressing "Entrance lock" the app runs a full ViP session and then the opening: `createVipUnit`, session setup, opening channels (INFO, PUSH, UCFG), `sendOpenDoorCommand`, opening UAUT with the `access` message and the token. On the wire it is the CTPP sequence described in [PROTOCOL](PROTOCOL.md).
+When the user selects the door, the app runs a full ViP session and then the opening: `createVipUnit`, session setup, opening channels (INFO, PUSH, UCFG), `sendOpenDoorCommand`, opening UAUT with the `access` message and the token. On the wire it is the CTPP sequence described in [PROTOCOL](PROTOCOL.md).
 
 ### Video call
 `createVipUnit` and session setup (timers, bitrate, resolutions), opening the media channels, codec negotiation, `answerCall`, then the switch to HD with `setVipUnitRtpPreferredVideoResolution` and `setVipUnitBitrate`, `requestVideo`. The on-the-wire flow is in [CALL](CALL.md).
