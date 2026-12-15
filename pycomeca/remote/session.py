@@ -11,6 +11,7 @@ machine talking UDP to the device's ICE candidates.
 from __future__ import annotations
 
 import logging
+import ipaddress
 import socket
 import time
 
@@ -97,7 +98,7 @@ class PseudoTcpSocket:
 def connect_remote(oauth_token: str, device_uuid: str, viper_token: str,
                    *, ice_ufrag: str, ice_pwd: str, handshake_timeout: float = 20.0,
                    ice_timeout: float = 15.0,
-                   relay_only: bool = False) -> PseudoTcpSocket:
+                   relay_only: bool = False, enrollment: bool = False) -> PseudoTcpSocket:
     """Full remote bring-up. Returns a connected PseudoTcpSocket."""
     validate_ice_credentials(ice_ufrag, ice_pwd)
 
@@ -121,7 +122,12 @@ def connect_remote(oauth_token: str, device_uuid: str, viper_token: str,
     # 2. Signalling: offer -> answer.
     session_id = int.from_bytes(_now_ms().to_bytes(4, "big"), "big")
     offer = build_offer(session_id, ice_ufrag, ice_pwd, candidates, srflx_ip, local_port)
-    answer_text = p2p.p2p_start(oauth_token, device_uuid, viper_token, offer)
+    try:
+        answer_text = p2p.p2p_start(oauth_token, device_uuid, viper_token, offer,
+                                    **({"enrollment": True} if enrollment else {}))
+    except Exception:
+        sock.close()
+        raise
     answer = SessionDescription.parse(answer_text)
     LOG.info("p2p/start ok: %d candidati remoti, ice-role=%s",
              len(answer.candidates), answer.ice_role or "?")
@@ -129,7 +135,9 @@ def connect_remote(oauth_token: str, device_uuid: str, viper_token: str,
     # 3. ICE connectivity (we are controlled; the device nominates).
     remote = answer.candidates
     if relay_only:
-        remote = [c for c in remote if c.typ == "relay"]
+        remote = [c for c in remote if c.typ == "relay" and c.transport.upper() == "UDP"
+                  and c.component == 1 and 0 < c.port <= 65535
+                  and ipaddress.IPv4Address(c.ip).is_global and not ipaddress.IPv4Address(c.ip).is_multicast]
         if not remote:
             raise p2p.SignalingError("relay_only: il device non offre candidati relay")
         if not srflx:
@@ -161,8 +169,11 @@ class RemoteIconaClient(IconaClient):
 
     def __init__(self, profile: Profile, oauth_token: str, device_uuid: str,
                  viper_token: str, ice_ufrag: str, ice_pwd: str,
-                 relay_only: bool = False):
+                 relay_only: bool = False, *, enrollment: bool = False):
         super().__init__(profile)
+        if enrollment and not relay_only:
+            raise ValueError("Registrazione disponibile solo tramite relay")
+        self._enrollment = enrollment
         self._relay_only = relay_only
         self._oauth_token = oauth_token
         self._device_uuid = device_uuid
@@ -177,7 +188,7 @@ class RemoteIconaClient(IconaClient):
         self.sock = connect_remote(
             self._oauth_token, self._device_uuid, self._viper_token,
             ice_ufrag=self._ice_ufrag, ice_pwd=self._ice_pwd,
-            relay_only=self._relay_only)
+            relay_only=self._relay_only, enrollment=self._enrollment)
         # mirror the base-class per-connection resets
         from ..protocol import FrameDecoder
         self.decoder = FrameDecoder()

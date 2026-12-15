@@ -1,0 +1,67 @@
+buildscript {
+    repositories { mavenCentral(); google() }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.5.2'
+        classpath 'com.chaquo.python:gradle:16.0.0'
+    }
+}
+apply plugin: 'com.android.application'
+apply plugin: 'com.chaquo.python'
+repositories { mavenCentral(); google() }
+
+android {
+    namespace 'org.pycomeca.viplab'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'org.pycomeca.viplab'
+        minSdk 26
+        targetSdk 34
+        testInstrumentationRunner 'android.test.InstrumentationTestRunner'
+        versionCode 3
+        versionName '0.3.0'
+        ndk { abiFilters 'arm64-v8a', 'x86_64' }
+    }
+    signingConfigs {
+        distribution {
+            if (System.getenv("VIPLAB_STORE")) {
+                storeFile file(System.getenv("VIPLAB_STORE"))
+                storePassword System.getenv("VIPLAB_STORE_PASSWORD")
+                keyAlias "viplab"
+                keyPassword System.getenv("VIPLAB_STORE_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv("VIPLAB_STORE")) signingConfig signingConfigs.distribution
+        }
+    }
+}
+dependencies {
+    androidTestCompileOnly files(['android.test.runner','android.test.base'].collect {
+        new File(android.sdkDirectory, "platforms/android-34/optional/${it}.jar")
+    })
+}
+chaquopy {
+    defaultConfig {
+        version = '3.11'
+        pyc { src = false; pip = false; stdlib = false }
+    }
+    sourceSets {
+        main { srcDir 'build/mobilePython' }
+    }
+}
+// No working tree, capture, database, config, credential or third-party APK is bundled.
+def syncClient = tasks.register('syncClient', Sync) {
+    from('..') {
+        include 'pycomeca/__init__.py', 'pycomeca/client.py', 'pycomeca/profile.py', 'pycomeca/protocol.py'
+        include 'pycomeca/remote/__init__.py', 'pycomeca/remote/ice.py', 'pycomeca/remote/p2p.py'
+        include 'pycomeca/remote/pseudotcp.py', 'pycomeca/remote/sdp.py', 'pycomeca/remote/session.py', 'pycomeca/remote/stun.py'
+    }
+    into 'build/mobilePython'
+}
+tasks.configureEach {
+    if (name.startsWith('merge') && name.contains('PythonSources')) dependsOn syncClient
+}
+preBuild.dependsOn syncClient

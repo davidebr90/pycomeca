@@ -8,7 +8,6 @@ existing synchronous ICONA client (`pycomeca.client.IconaClient`) runs unchanged
 Pure standard library. This package is optional and isolated: importing
 `pycomeca` core never imports it, so the local path keeps zero dependencies.
 
-Wire formats are pinned against real captures (docs/REMOTE_P2P.md and the
-ICE verify pcap). Nothing here has yet been proven end-to-end against the live
-device; the modules are unit-tested offline. See docs/REMOTE_P2P.md §5.
+The relay path was tested with an existing ViP binding on a 6741W.
+First-time cloud enrollment is experimental and tested with simulated devices.
 """

@@ -144,7 +144,8 @@ Ogni 15 secondi circa il monitor invia sul canale `ECHO` un frame di testo: `ech
 | Login, `p2p/start`, ICE, PseudoTCP, UAUT, UCFG | provati sul monitor reale |
 | Stessa prova passando solo dal candidato `relay` | provata (client e monitor uscivano però dallo stesso IP pubblico) |
 | Da una rete diversa da quella di casa | non provato |
-| Apertura del portone su questo percorso | non provata |
+| Apertura via relay | evento elettronico con LAN bloccata e profilo esistente. [Dettagli e limiti](ANDROID.md) |
+| Attivazione cloud senza profilo | sperimentale, simulata |
 
 ## Limiti e rischi
 

@@ -8,7 +8,7 @@ Open your front gate with a single command, without going through the official v
 
 PyCOMECA is a dependency-free Python client for Comelit ViP video intercoms. It talks to the intercom directly on your home network (ICONA protocol, port 64100) or from outside through the same cloud P2P path the app uses.
 
-The name: **Py** for Python, **COME** from Comelit, **CA** from *casa* (home, in Italian). Start and end together read as PYCA, pronounced like Pica, the surname of the person who wrote it.
+The name: **Py** for Python, **COME** from Comelit, **CA** from *casa* (home, in Italian).
 
 ## Why it exists
 
@@ -24,10 +24,17 @@ The project collects both the code and the study notes: message format, open seq
 | Open the gate on the local network, with a confirmation event from the intercom | tested on the real device |
 | Remote path (OAuth, `p2p/start`, ICE, PseudoTCP): read configuration | tested on the real device, including forcing the public relay |
 | Remote path from a network other than home | not yet tested |
-| Opening the gate over the remote path | not yet tested |
+| Relay opening with LAN blocked | 6741W reported a door event using ViP Lab 0.2.0 with an existing binding. Physical latch movement unverified |
+| Android onboarding without a file | login and user discovery verified. ViP enrollment in 0.3.0 is experimental, simulated only |
 | Continuous event listening (ring), audio and video | not implemented |
 
-The automated tests (37) run without an intercom: they use a simulated device and fictitious data.
+Automated tests use synthetic data. See [Android results, limitations and instructions](docs/en/ANDROID.md).
+
+## ViP Lab for Android
+
+[APK 0.3.0](downloads/ViP-Lab-0.3.0.apk) · [SHA-256](downloads/SHA256SUMS) · [Build instructions](android-lab/README.md)
+
+Sign in with email and password, choose your own ViP user and confirm only if you can reassign it. Reactivating a user may disconnect an existing phone. Signing in and reading the directory cannot open the door. Android enrollment and door control require separate confirmation. The instructions below cover the Python CLI.
 
 ## Devices
 
@@ -103,7 +110,7 @@ python -m unittest discover -s tests
 - Intended for use on your own system. Do not use it on systems you do not own or are not authorised to operate.
 - The user-token is static and travels in clear text on the wire: never expose port 64100 to the internet, and never publish network captures or copies of the app database.
 - The protocol is not documented by the manufacturer. A firmware or cloud update can break everything without notice.
-- The confirmation event means the intercom executed the command, not that the lock moved: that depends on the wiring.
+- The monitor reported an event for the target during the receive window. Causality, latch movement and subsequent closure require independent verification.
 
 ## Credits
 
